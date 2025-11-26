@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>女王生活儀式卡｜三選一抽卡版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #fdf5f6 0, #e5edf5 40%, #dde7f3 100%);
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 780px;
+      width: 100%;
+      background: #ffffffee;
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
+      padding: 22px 18px 26px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: 1.6rem;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      color: #b15c74;
+      margin: 0 0 4px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #6b7280;
+      margin: 0;
+    }
+
+    .instructions {
+      font-size: 0.85rem;
+      color: #6b7280;
+      text-align: center;
+      margin: 10px auto 4px;
+      line-height: 1.6;
+    }
+
+    .card-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px 0 4px;
+    }
+
+    .card-back {
+      width: 110px;
+      height: 170px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #f7e2ea, #c7d6ea);
+      position: relative;
+      box-shadow: 0 10px 20px rgba(148, 116, 134, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      width: 120%;
+      height: 120%;
+      background: radial-gradient(circle at 20% 0%, rgba(255,255,255,0.7) 0, transparent 55%);
+      top: -25%;
+      left: -20%;
+    }
+
+    .card-back-inner {
+      position: relative;
+      width: 76%;
+      height: 76%;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: linear-gradient(160deg, #fefefe, #f6f0f3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .card-back-icon {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    .card-back-text {
+      font-size: 0.78rem;
+      color: #b15c74;
+      line-height: 1.4;
+    }
+
+    .card-back-label {
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.28);
+    }
+
+    .card-back:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 14px 26px rgba(148, 116, 134, 0.45);
+      filter: brightness(1.03);
+    }
+
+    .card-back:active {
+      transform: translateY(-1px) scale(0.99);
+      box-shadow: 0 10px 18px rgba(148, 116, 134, 0.4);
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin-top: 0;
+    }
+
+    .result-section {
+      margin-top: 18px;
+      border-radius: 20px;
+      border: 1px solid #f0dfe4;
+      background: radial-gradient(circle at top left, #ffeef3 0, #ffffff 45%, #f5f7fb 100%);
+      padding: 18px 18px 20px;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-section::before {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(241,248,255,0.8);
+    }
+
+    .result-pill {
+      font-size: 0.74rem;
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f5e5ea;
+      color: #b15c74;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-choice {
+      font-size: 0.8rem;
+      color: #9ca3af;
+      margin: 0 0 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-title {
+      font-size: 1.25rem;
+      margin: 0 0 2px;
+      color: #374151;
+      position: relative;
+      z-index: 1;
+    }
+
+    .result-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 4px 0 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f5e5ea;
+      color: #b15c74;
+      white-space: nowrap;
+    }
+
+    .tag--soft {
+      background: #e1ecf6;
+      color: #3b82f6;
+    }
+
+    .section {
+      margin-top: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 2px;
+    }
+
+    .section-text {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #4b5563;
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .section-text strong {
+      color: #b15c74;
+      font-weight: 600;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f2a4b8, #b15c74);
+      color: white;
+      box-shadow: 0 8px 18px rgba(177, 92, 116, 0.35);
+    }
+
+    .btn-secondary {
+      background: #e5edf5;
+      color: #4b5563;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .stats {
+      text-align: right;
+      font-size: 0.78rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 780px) {
+      .app {
+        padding: 26px 26px 30px;
+      }
+      .card-back {
+        width: 130px;
+        height: 190px;
+      }
+      .result-section {
+        padding: 20px 22px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 class="title">女王生活儀式卡</h1>
+      <p class="subtitle">三選一的直覺小占卜，每天抽一張陪你走完今天。</p>
+    </div>
+
+    <p class="instructions">
+      請先深呼吸三次，感受一下今天的身體與心情。<br />
+      然後在心裡默念：「今天，我需要聽見什麼提醒？」<br />
+      接著從下方三張牌中，<strong>選一張最有感覺的卡</strong>。
+    </p>
+
+    <div class="card-row">
+      <div class="card-back" data-choice="left">
+        <div class="card-back-inner">
+          <div class="card-back-icon">🌙</div>
+          <div class="card-back-text">女王儀式卡</div>
+        </div>
+        <div class="card-back-label">左邊這張</div>
+      </div>
+      <div class="card-back" data-choice="middle">
+        <div class="card-back-inner">
+          <div class="card-back-icon">✨</div>
+          <div class="card-back-text">女王儀式卡</div>
+        </div>
+        <div class="card-back-label">中間這張</div>
+      </div>
+      <div class="card-back" data-choice="right">
+        <div class="card-back-inner">
+          <div class="card-back-icon">🌸</div>
+          <div class="card-back-text">女王儀式卡</div>
+        </div>
+        <div class="card-back-label">右邊這張</div>
+      </div>
+    </div>
+
+    <p class="hint">小提醒：沒有抽錯的牌，只有此刻最需要的訊息。</p>
+
+    <div id="result-section" class="result-section">
+      <span class="result-pill">今日女王儀式卡</span>
+      <p id="result-choice" class="result-choice"></p>
+
+      <h2 id="result-title" class="result-title"></h2>
+      <div id="result-tags" class="result-tags"></div>
+
+      <div class="section">
+        <div class="section-label">今日訊息</div>
+        <p id="result-message" class="section-text"></p>
+      </div>
+
+      <div class="section">
+        <div class="section-label">今日行動</div>
+        <p id="result-action" class="section-text"></p>
+      </div>
+
+      <div class="section">
+        <div class="section-label">香氣建議</div>
+        <p id="result-aroma" class="section-text"></p>
+      </div>
+
+      <div class="section">
+        <div class="section-label">書寫提示</div>
+        <p id="result-journal" class="section-text"></p>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-primary" id="draw-again-btn">再抽一次（重選三張牌）</button>
+        <button class="btn-secondary" id="keep-btn">就讓這張陪我走完今天</button>
+      </div>
+    </div>
+
+    <div id="stats" class="stats"></div>
+  </div>
+
+  <script>
+    // 12 張女王儀式卡（精簡版文字）
+    const cards = [
+      {
+        title: "溫柔掌權",
+        tags: ["自我價值", "邊界"],
+        message: "真正的女王，不是逞強把所有事扛起來，而是知道什麼事『不再屬於我』。\n你有權把時間與精力留給真正重要的事。",
+        action: "今天只選一件『最重要』的事好好完成，其餘事情允許自己只做到 70 分就好。",
+        aroma: "玫瑰 1＋真正薰衣草 2＋甜橙 2，擴香或嗅聞。吸氣時在心裡說：「我值得被好好對待。」",
+        journal: "今天我可以對哪一件事說『不』，才是對自己的『是』？"
+      },
+      {
+        title: "慢下來的許可",
+        tags: ["休息", "身體覺察"],
+        message: "你不需要先把事情都做完，才有資格休息。\n有時候先充電，反而更有力氣處理重要的事。",
+        action: "安排一個『刻意很慢』的小儀式：慢慢泡茶、慢慢洗手或慢慢塗抹身體乳，三分鐘即可。",
+        aroma: "真正薰衣草 3＋甜馬鬱蘭 1＋佛手柑 1，調入 10ml 基底油，當作今晚安撫油用在肩頸與胸口。",
+        journal: "我的身體最近最常發出的訊號是什麼？如果它會說話，會對我說哪一句？"
+      },
+      {
+        title: "停止比較宣言",
+        tags: ["自我接納", "情緒"],
+        message: "你不是來當別人理想中的樣子，你本來就不一樣。\n敏感與細膩，是你與生俱來的設計。",
+        action: "今天刻意關掉一個容易讓你起比較心的來源，改去做一件你純粹喜歡的小事。",
+        aroma: "橙花 1＋佛手柑 2＋快樂鼠尾草 1，滴在擴香石或手帕上，提醒自己：「我走的是我的路。」",
+        journal: "最近一次讓我產生比較心的情境是什麼？其實我真正渴望的是什麼？"
+      },
+      {
+        title: "邊界練習題",
+        tags: ["說不", "人際"],
+        message: "你不必立刻答應所有請求。\n『我再想一想，晚點回你』，也是成熟的回應。",
+        action: "今天至少練習一次，把『我需要看一下行程，晚點回覆你』放進你的回答裡。",
+        aroma: "歐洲赤松 2＋乳香 1＋綠花白千層 1，做成 5ml 滾珠油，塗在胸口與喉嚨附近，邊塗邊練習你想說的那句話。",
+        journal: "最近哪一次答應時其實有點為難？如果重來，我理想的回應會是什麼？"
+      },
+      {
+        title: "允許自己不完美",
+        tags: ["完美主義", "自我對話"],
+        message: "你不是專案，你是活生生的人。\n有些事只要完成，就已經很了不起，不需要每件都拿 100 分。",
+        action: "挑一件你一直拖延的事，今天只做『15 分鐘版本』，時間到就停手，承認這也是進度。",
+        aroma: "甜橙 3＋葡萄柚 2 放入擴香，讓氣氛變得輕盈一點，提醒自己人生不是永遠在交報告。",
+        journal: "如果不用當『乖又厲害的人』，我今天最想怎麼過？"
+      },
+      {
+        title: "早晨開機儀式",
+        tags: ["日常", "儀式感"],
+        message: "你不需要複雜的晨間儀式，一分鐘的香氣＋一句祝福就足夠。\n重要的是向自己宣告：今天我想怎麼活。",
+        action: "坐好，滴一滴精油在嗅聞紙上，做 1 分鐘 4-6 呼吸，並在心裡說：「今天我選擇溫柔，但不委屈。」",
+        aroma: "玫瑰 1 或天竺葵 2，或今天直覺想用的一支花香精油，直覺選就好。",
+        journal: "如果用一個形容詞來形容今天的我，我希望是什麼？例如：輕盈、穩定、俐落、溫柔…。"
+      },
+      {
+        title: "收回投射的力量",
+        tags: ["陰影覺察", "內在工作"],
+        message: "那些讓你特別有情緒的人事物，常常藏著你還沒看見的需要與渴望。\n看見，不代表認同，只是願意誠實面對自己。",
+        action: "回想一個最近讓你很不爽或很委屈的場景，只寫下感受與身體反應，先不評論對錯。",
+        aroma: "乳香 2＋廣藿香 1＋快樂鼠尾草 1，作為深呼吸配方，自由書寫前先深呼吸三次。",
+        journal: "在那個情境裡，我最想被怎麼對待？如果有個更穩定的未來版自己在場，她會怎麼替我說話？"
+      },
+      {
+        title: "只做自己的事",
+        tags: ["責任感", "放手"],
+        message: "高敏感的人很容易替別人扛責任。\n女王知道：我可以關心，但不必替所有人負責。",
+        action: "今天練習一句話：「我相信你有能力處理這件事。」先深呼吸，再決定這是不是你的功課。",
+        aroma: "檀香 1＋雪松 2＋佛手柑 2，做穩定配方，在你想『救大家』時嗅聞，提醒自己先穩住中心。",
+        journal: "目前我在替誰扛本來不屬於我的責任？如果還給他／她，我會多出什麼空間？"
+      },
+      {
+        title: "收心小夜曲",
+        tags: ["睡前儀式", "放鬆"],
+        message: "睡前滑手機不是罪大惡極，但有時會偷走你的安定感。\n讓一天在溫柔中收尾，是送給明天的你的小禮物。",
+        action: "睡前 20 分鐘關掉螢幕，改成抹香氣、寫三件值得感謝的小事，並對自己說：「今天已經很可以了。」",
+        aroma: "真正薰衣草 3＋羅馬洋甘菊 1＋岩蘭草 1，調成 10ml 滾珠，作為睡前專用香氣。",
+        journal: "今天，有哪一個小地方其實我做得不錯，卻差點忽略？把它寫下來。"
+      },
+      {
+        title: "回到身體裡",
+        tags: ["身體連結", "覺察"],
+        message: "思緒很吵的時候，身體常常已經超載。\n不用先把情緒分析清楚，只要先回到身體裡。",
+        action: "做一個 3 分鐘身體掃描：從頭到腳，快速掃過每個部位，只問『這裡現在的感覺是什麼？』不評價，只觀察。",
+        aroma: "薑 1＋黑胡椒 1＋甜橙 2，調成小腿與腳底按摩油，邊塗邊感受身體溫度與重量。",
+        journal: "今天身體哪個部位最有存在感？如果它有情緒，會是什麼？"
+      },
+      {
+        title: "金錢也需要儀式感",
+        tags: ["金錢", "自我價值"],
+        message: "金錢不是獎勵乖小孩的糖果，而是一種交換與流動。\n你值得被好好付費，不是因為你夠辛苦，而是因為你有價值。",
+        action: "今天替你的工作／服務寫下一句新的金錢信念，貼在眼睛看得到的地方。",
+        aroma: "廣藿香 1＋佛手柑 2＋依蘭 1，在處理金錢相關事（報價、記帳）時嗅聞，練習安心收下。",
+        journal: "過去我被怎麼教導『錢』？哪一條信念已經不適合現在的我？我想換上的新信念是什麼？"
+      },
+      {
+        title: "把自己放回主角",
+        tags: ["自我定位", "人生藍圖"],
+        message: "你努力當好太太、好媽媽、好老師……也可以問自己：『那我呢？我的故事要走向哪裡？』",
+        action: "今天寫下一個只屬於你的小願望，不牽涉任何家人或學生，例如一個人去咖啡館畫圖。",
+        aroma: "玫瑰 1＋橙花 1＋真正薰衣草 1，作為回到自己的香氣，寫願望前先嗅聞三次。",
+        journal: "如果未來三年只圍繞一個主題展開（創作、療癒、教學、旅行…），我此刻最想選哪一個？為什麼？"
+      }
+    ];
+
+    let lastIndex = -1;
+    let drawCount = 0;
+
+    const resultSection = document.getElementById("result-section");
+    const choiceEl = document.getElementById("result-choice");
+    const titleEl = document.getElementById("result-title");
+    const tagsEl = document.getElementById("result-tags");
+    const messageEl = document.getElementById("result-message");
+    const actionEl = document.getElementById("result-action");
+    const aromaEl = document.getElementById("result-aroma");
+    const journalEl = document.getElementById("result-journal");
+    const statsEl = document.getElementById("stats");
+
+    const choiceTextMap = {
+      left: "你選擇了左邊這張牌。",
+      middle: "你選擇了中間這張牌。",
+      right: "你選擇了右邊這張牌。"
+    };
+
+    function drawRandomCard() {
+      let index;
+      do {
+        index = Math.floor(Math.random() * cards.length);
+      } while (cards.length > 1 && index === lastIndex);
+      lastIndex = index;
+      return cards[index];
+    }
+
+    function showCard(choiceKey) {
+      const card = drawRandomCard();
+      drawCount += 1;
+
+      // 說明選擇與真正抽到的牌（保持一點占卜感）
+      choiceEl.textContent = choiceTextMap[choiceKey] + " 這一刻，出現在你面前的是：「" + card.title + "」。";
+
+      titleEl.textContent = card.title;
+
+      tagsEl.innerHTML = "";
+      card.tags.forEach((t, i) => {
+        const span = document.createElement("span");
+        span.className = "tag" + (i === 0 ? "" : " tag--soft");
+        span.textContent = t;
+        tagsEl.appendChild(span);
+      });
+
+      messageEl.textContent = card.message;
+      actionEl.textContent = card.action;
+      aromaEl.textContent = card.aroma;
+      journalEl.textContent = card.journal;
+
+      resultSection.style.display = "block";
+      statsEl.textContent = "今天已抽卡次數：" + drawCount;
+
+      // 小小捲動一下，讓結果卡進入視野
+      setTimeout(() => {
+        resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+
+    // 綁定三張卡背
+    document.querySelectorAll(".card-back").forEach((el) => {
+      el.addEventListener("click", () => {
+        const choiceKey = el.getAttribute("data-choice");
+        showCard(choiceKey);
+      });
+    });
+
+    // 再抽一次：回到三選一重新來
+    document.getElementById("draw-again-btn").addEventListener("click", () => {
+      resultSection.style.display = "none";
+      // 不歸零 drawCount，保留今天抽卡次數
+    });
+
+    // 保留這張卡：給一個溫柔提醒
+    document.getElementById("keep-btn").addEventListener("click", () => {
+      alert("就讓這張卡陪你走完今天吧。\n\n如果可以，真的做一次『今日行動』，並寫下書寫提示的答案。");
+    });
+  </script>
+</body>
+</html>
