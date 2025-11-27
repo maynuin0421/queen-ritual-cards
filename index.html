@@ -57,17 +57,19 @@
       line-height: 1.6;
     }
 
+    /* ------- 抽卡區：桌機預設（橫排三張） ------- */
     .card-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
-      gap: 12px;
+      gap: 16px;
       margin: 14px 0 4px;
+      align-items: flex-end;
     }
 
     .card-back {
-      width: 110px;
-      height: 170px;
+      width: 130px;
+      height: 190px;
       border-radius: 18px;
       background: linear-gradient(145deg, #f7e2ea, #c7d6ea);
       position: relative;
@@ -115,18 +117,6 @@
       font-size: 0.78rem;
       color: #b15c74;
       line-height: 1.4;
-    }
-
-    .card-back-label {
-      position: absolute;
-      bottom: 6px;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #ffffff;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.28);
     }
 
     .card-back:hover {
@@ -292,14 +282,73 @@
       margin-top: 4px;
     }
 
+    /* ------- 手機版：塔羅排法（中上 / 左右下） ------- */
+    @media (max-width: 768px) {
+      .app {
+        padding: 20px 14px 22px;
+      }
+
+      .card-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto;
+        justify-items: center;
+        gap: 10px 8px;
+        margin-top: 12px;
+      }
+
+      .card-back {
+        width: 110px;
+        height: 165px;
+      }
+
+      .card-back--middle {
+        grid-column: 1 / span 2;
+        order: 0;
+        transform: translateY(-6px);
+        z-index: 2;
+      }
+
+      .card-back--left {
+        order: 1;
+        justify-self: start;
+      }
+
+      .card-back--right {
+        order: 2;
+        justify-self: end;
+      }
+
+      .card-back:hover {
+        transform: translateY(-2px) scale(1.02);
+      }
+
+      .instructions {
+        font-size: 0.82rem;
+      }
+
+      .hint {
+        font-size: 0.78rem;
+      }
+
+      .result-section {
+        padding: 16px 14px 18px;
+      }
+
+      .result-title {
+        font-size: 1.15rem;
+      }
+
+      .section-text {
+        font-size: 0.88rem;
+      }
+    }
+
     @media (min-width: 780px) {
       .app {
         padding: 26px 26px 30px;
       }
-      .card-back {
-        width: 130px;
-        height: 190px;
-      }
+
       .result-section {
         padding: 20px 22px 22px;
       }
@@ -320,26 +369,23 @@
     </p>
 
     <div class="card-row">
-      <div class="card-back" data-choice="left">
+      <div class="card-back card-back--left" data-choice="left">
         <div class="card-back-inner">
           <div class="card-back-icon">🌙</div>
           <div class="card-back-text">女王儀式卡</div>
         </div>
-        <div class="card-back-label">左邊這張</div>
       </div>
-      <div class="card-back" data-choice="middle">
+      <div class="card-back card-back--middle" data-choice="middle">
         <div class="card-back-inner">
           <div class="card-back-icon">✨</div>
           <div class="card-back-text">女王儀式卡</div>
         </div>
-        <div class="card-back-label">中間這張</div>
       </div>
-      <div class="card-back" data-choice="right">
+      <div class="card-back card-back--right" data-choice="right">
         <div class="card-back-inner">
           <div class="card-back-icon">🌸</div>
           <div class="card-back-text">女王儀式卡</div>
         </div>
-        <div class="card-back-label">右邊這張</div>
       </div>
     </div>
 
@@ -514,8 +560,8 @@
       const card = drawRandomCard();
       drawCount += 1;
 
-      // 說明選擇與真正抽到的牌（保持一點占卜感）
-      choiceEl.textContent = choiceTextMap[choiceKey] + " 這一刻，出現在你面前的是：「" + card.title + "」。";
+      choiceEl.textContent =
+        choiceTextMap[choiceKey] + " 這一刻，出現在你面前的是：「" + card.title + "」。";
 
       titleEl.textContent = card.title;
 
@@ -535,13 +581,11 @@
       resultSection.style.display = "block";
       statsEl.textContent = "今天已抽卡次數：" + drawCount;
 
-      // 小小捲動一下，讓結果卡進入視野
       setTimeout(() => {
         resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 80);
     }
 
-    // 綁定三張卡背
     document.querySelectorAll(".card-back").forEach((el) => {
       el.addEventListener("click", () => {
         const choiceKey = el.getAttribute("data-choice");
@@ -549,13 +593,10 @@
       });
     });
 
-    // 再抽一次：回到三選一重新來
     document.getElementById("draw-again-btn").addEventListener("click", () => {
       resultSection.style.display = "none";
-      // 不歸零 drawCount，保留今天抽卡次數
     });
 
-    // 保留這張卡：給一個溫柔提醒
     document.getElementById("keep-btn").addEventListener("click", () => {
       alert("就讓這張卡陪你走完今天吧。\n\n如果可以，真的做一次『今日行動』，並寫下書寫提示的答案。");
     });
